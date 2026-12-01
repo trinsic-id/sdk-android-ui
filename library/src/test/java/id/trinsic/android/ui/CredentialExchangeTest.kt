@@ -53,6 +53,8 @@ class CredentialExchangeTest {
         for (payload in payloads) {
             val inputs = listOf(
                 envelope(payload),
+                versioned(outer(payload).put("providerId", "example-wallet")),
+                versioned(outer(payload).put("requestObjectFormat", "18013Dash7AnnexC")),
                 encode(outer("{\"legacy\":true}").put("type", "mdlRequest").put("exchangeId", "legacy-exchange")
                     .put("v1", outer(payload)).put("v99", false).toString())
             )
@@ -95,7 +97,7 @@ class CredentialExchangeTest {
         val invalid = mutableListOf<String?>(null, "", " ", "%not-base64", encode("not json"),
             encode("[]"), encode("null"), encode("{} trailing"),
             Base64.getUrlEncoder().encodeToString(byteArrayOf(0xc3.toByte(), 0x28)))
-        for (field in listOf("exchangeId", "type", "platform", "exchangeMechanism", "requestObject")) {
+        for (field in listOf("exchangeId", "type", "providerId", "exchangeMechanism", "requestObject")) {
             for (value in listOf(null, JSONObject.NULL, 123, true, JSONObject(), "", "  ")) {
                 val outer = outer()
                 if (value == null) outer.remove(field) else outer.put(field, value)
@@ -106,7 +108,7 @@ class CredentialExchangeTest {
         }
         invalid += listOf(
             versioned(outer().put("type", "other")),
-            versioned(outer().put("platform", "apple-wallet")),
+            versioned(outer().apply { remove("providerId") }.put("platform", "google-wallet")),
             versioned(outer().put("exchangeMechanism", "DigitalCredentialsApi")),
             versioned(outer().put("exchangeMechanism", "future")),
             envelope("not json"), envelope("[]"), envelope("null"), envelope("{} trailing"), envelope("{\"broken\":"),
@@ -122,6 +124,23 @@ class CredentialExchangeTest {
             assertEquals(0, provider.calls)
             assertFailure(results.single(), CredentialExchangeErrorType.INVALID_CHALLENGE)
             assertNotNull(results.single().error!!.cause)
+        }
+    }
+
+    @Test fun v1RejectsUnsupportedRequestFormatsBeforeCallingProvider() {
+        for (format in listOf(null, JSONObject.NULL, 123, "", " ", "other", "oid4vp", "18013ANNEXC",
+            "18013DASH7ANNEXC", "18013Dash7AnnexC ")) {
+            val request = outer().put("requestObjectFormat", format)
+            val input = encode(outer().put("v1", request).toString())
+            val provider = FakeProvider()
+            val results = mutableListOf<CredentialExchangeResult>()
+            CredentialExchangeClient(provider).start(context, input, Consumer(results::add))
+            idle()
+            assertEquals(0, provider.calls)
+            val result = results.single()
+            assertFailure(result, CredentialExchangeErrorType.INVALID_CHALLENGE)
+            assertEquals("This request format is unsupported.", result.error!!.message)
+            assertEquals("exchange-123", result.exchangeId)
         }
     }
 
@@ -488,8 +507,9 @@ class CredentialExchangeTest {
     private fun outer(inner: String = "{}") = JSONObject()
         .put("exchangeId", "exchange-123")
         .put("type", "credentialRequest")
-        .put("platform", "google-wallet")
+        .put("providerId", "google-wallet")
         .put("exchangeMechanism", "NativeApp")
+        .put("requestObjectFormat", "OID4VP")
         .put("requestObject", inner)
         .put("futureEnvelopeField", JSONObject().put("keep", true))
 

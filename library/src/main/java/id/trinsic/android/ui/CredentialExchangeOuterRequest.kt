@@ -37,11 +37,13 @@ internal class CredentialExchangeOuterRequest(val exchangeId: String, val reques
                 require(requiredString(outer, "type") == "credentialRequest") {
                     "Invalid request object: `type` must be 'credentialRequest'."
                 }
-                require(requiredString(outer, "platform") == "google-wallet") {
-                    "Invalid request object: `platform` must be 'google-wallet'."
-                }
+                requiredString(outer, "providerId")
                 require(requiredString(outer, "exchangeMechanism") == "NativeApp") {
                     "Invalid request object: `exchangeMechanism` must be 'NativeApp'."
+                }
+                val format = outer.opt("requestObjectFormat")
+                require(format == "OID4VP" || format == "18013Dash7AnnexC") {
+                    "This request format is unsupported."
                 }
                 val inner = requiredString(outer, "requestObject")
                 // Validate syntax only. Preserve whitespace, unknown fields, and signed requests.
