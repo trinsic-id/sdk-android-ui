@@ -2,13 +2,15 @@
 
 `native-challenge-versions.json` contains the same 19 selection scenarios as
 Swift's `Tests/TrinsicUITests/Fixtures/native-challenge-versions.json`, adapted
-to `google-wallet` with an OpenID4VP request. The valid representations preserve
+for Android with an OpenID4VP request. The valid representations preserve
 the same exchange, nonce, claims, age threshold and retention intent. Scenario
 names and selection/error expectations must stay in sync across the SDKs.
 
-Versioned request bodies use `type: "credentialRequest"`, including the hypothetical
-future versions that reuse the v1 schema for selection tests. Only the selected
-version's type is validated. Inner request strings are preserved unchanged.
+The v1 schema requires `type` to be `credentialRequest` and `providerId` to be a
+nonblank string. `requestObjectFormat` must be exactly `OID4VP` or
+`18013Dash7AnnexC`. The selection fixtures use `OID4VP`, including
+the hypothetical future versions that reuse the v1 schema. Only the selected
+version is validated.
 
 `NativeChallengeVersionTest` runs in the normal library unit test target. It checks
 the production parser against all fixtures with the SDK's actual v1-only support,
