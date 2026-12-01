@@ -216,8 +216,8 @@ class CredentialExchangeTest {
             results.add(it)
         }
         val worker = Thread {
-            TrinsicCredentials.performCredentialExchange(context, "bad", callback)
-            TrinsicCredentials.performCredentialExchangeAsync(context, "bad", callback)
+            TrinsicCredentials.performNativeChallenge(context, "bad", callback)
+            TrinsicCredentials.performNativeChallengeAsync(context, "bad", callback)
         }
         worker.start()
         worker.join()
@@ -405,7 +405,7 @@ class CredentialExchangeTest {
     }
 
     @Test fun publicSuspendingApiReturnsInvalidChallenge() = runTest {
-        val deferred = async { TrinsicCredentials.awaitCredentialExchange(context, "bad") }
+        val deferred = async { TrinsicCredentials.awaitNativeChallenge(context, "bad") }
         runCurrent()
         idle()
         runCurrent()

@@ -112,7 +112,7 @@ public class MainActivity extends AppCompatActivity {
                 // Use TrinsicCredentials to perform an exchange using the native challenge
                 // received from Trinsic's API (or hardcoded, in this case).
                 binding.buttonLaunchCredentialExchange.setEnabled(false);
-                credentialExchange = TrinsicCredentials.performCredentialExchangeAsync(MainActivity.this, CREDENTIAL_REQUEST_OBJECT_BASE64URL, (result) -> {
+                credentialExchange = TrinsicCredentials.performNativeChallengeAsync(MainActivity.this, CREDENTIAL_REQUEST_OBJECT_BASE64URL, (result) -> {
                     credentialExchange = null;
                     if (isDestroyed()) return;
                     binding.buttonLaunchCredentialExchange.setEnabled(true);
