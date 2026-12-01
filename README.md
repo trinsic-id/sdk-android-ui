@@ -314,7 +314,7 @@ import id.trinsic.android.ui.TrinsicCredentials;
 private CredentialExchangeCall exchangeCall;
 
 private void exchange(String requestObject) {
-    exchangeCall = TrinsicCredentials.performCredentialExchangeAsync(this, requestObject, result -> {
+    exchangeCall = TrinsicCredentials.performNativeChallengeAsync(this, requestObject, result -> {
         exchangeCall = null;
         if (isDestroyed()) return;
         if (result.getSuccess()) {
@@ -340,7 +340,7 @@ protected void onDestroy() {
 
 Start one exchange at a time per screen. The handle's `cancel()` is thread safe and idempotent. It cancels Android's `CancellationSignal` and delivers one `CANCELLED` result even if the provider never acknowledges cancellation. Cancellation requested before result delivery wins over a queued provider response; cancellation after completion does nothing. Late or duplicate provider callbacks are ignored.
 
-Results and diagnostic events are posted to the main thread, including validation errors. Completion is delivered once per call. Exceptions thrown by your result callback remain application exceptions; they are not converted into another result. `TrinsicCredentials.performCredentialExchange(context, requestObject, callback)` uses this completion path without exposing a cancellation handle.
+Results and diagnostic events are posted to the main thread, including validation errors. Completion is delivered once per call. Exceptions thrown by your result callback remain application exceptions; they are not converted into another result. `TrinsicCredentials.performNativeChallenge(context, requestObject, callback)` uses this completion path without exposing a cancellation handle.
 
 ### Kotlin: suspending API
 
@@ -351,7 +351,7 @@ import kotlinx.coroutines.launch
 
 // Inside an Activity. lifecycleScope cancels when the Activity is destroyed.
 lifecycleScope.launch {
-    val result = TrinsicCredentials.awaitCredentialExchange(this@MainActivity, requestObject)
+    val result = TrinsicCredentials.awaitNativeChallenge(this@MainActivity, requestObject)
     if (result.success) {
         sendToBackend(result.exchangeId, result.token)
     } else {
@@ -380,10 +380,10 @@ Provider exceptions are preserved as the cause, including their Android type and
 
 ### Optional diagnostics
 
-Pass a `CredentialExchangeDiagnosticListener` as the fourth argument to `performCredentialExchangeAsync`, or as the `diagnostics` argument to `awaitCredentialExchange`:
+Pass a `CredentialExchangeDiagnosticListener` as the fourth argument to `performNativeChallengeAsync`, or as the `diagnostics` argument to `awaitNativeChallenge`:
 
 ```java
-exchangeCall = TrinsicCredentials.performCredentialExchangeAsync(this, requestObject, result -> {
+exchangeCall = TrinsicCredentials.performNativeChallengeAsync(this, requestObject, result -> {
     // Handle the result as above.
 }, event -> {
     recordDiagnostic(event.getStage(), event.getExchangeId(),

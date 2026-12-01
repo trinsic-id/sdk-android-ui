@@ -30,15 +30,15 @@ class TrinsicCredentials {
     companion object {
         /**
          * Callback API. Completion (including invalid input) is delivered once on the main
-         * thread. Use [performCredentialExchangeAsync] to retain a cancellation handle.
+         * thread. Use [performNativeChallengeAsync] to retain a cancellation handle.
          */
         @JvmStatic
-        fun performCredentialExchange(
+        fun performNativeChallenge(
             context: Context,
             requestObjectBase64Url: String?,
             callback: Consumer<CredentialExchangeResult>
         ) {
-            performCredentialExchangeAsync(context, requestObjectBase64Url, callback)
+            performNativeChallengeAsync(context, requestObjectBase64Url, callback)
         }
 
         /**
@@ -49,7 +49,7 @@ class TrinsicCredentials {
          */
         @JvmStatic
         @JvmOverloads
-        fun performCredentialExchangeAsync(
+        fun performNativeChallengeAsync(
             context: Context,
             requestObjectBase64Url: String?,
             callback: Consumer<CredentialExchangeResult>,
@@ -62,7 +62,7 @@ class TrinsicCredentials {
          * The caller's dispatcher is preserved; the Android UI is launched on the main thread.
          */
         @JvmStatic
-        suspend fun awaitCredentialExchange(
+        suspend fun awaitNativeChallenge(
             context: Context,
             requestObjectBase64Url: String?,
             diagnostics: CredentialExchangeDiagnosticListener? = null
